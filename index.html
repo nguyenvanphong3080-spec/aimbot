@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VAN PHONG IOS - NEON PANEL</title>
+    <style>
+        :root {
+            --main: #00f2fe;
+            --sub: #ff00de;
+            --neon-green: #00ff00;
+            --gold: #ffeb3b;
+        }
+
+        body {
+            margin: 0; padding: 0; background: #000;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; overflow: hidden;
+        }
+
+        /* Panel chính với viền RGB chạy cực nhanh */
+        #panel {
+            width: 360px; height: 92vh; background: rgba(5, 5, 5, 0.98);
+            border: 3px solid var(--main); border-radius: 20px;
+            padding: 15px; position: relative;
+            animation: borderRun 3s infinite linear;
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.5);
+            display: flex; flex-direction: column;
+        }
+
+        @keyframes borderRun {
+            0% { border-color: var(--main); box-shadow: 0 0 20px var(--main); }
+            33% { border-color: var(--sub); box-shadow: 0 0 20px var(--sub); }
+            66% { border-color: var(--neon-green); box-shadow: 0 0 20px var(--neon-green); }
+            100% { border-color: var(--main); box-shadow: 0 0 20px var(--main); }
+        }
+
+        .header { text-align: center; margin-bottom: 10px; }
+        .admin-name { color: var(--gold); font-size: 18px; font-weight: bold; text-shadow: 0 0 10px var(--gold); animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+        .sys-info { background: rgba(255,255,255,0.05); padding: 8px; border-radius: 10px; font-size: 10px; color: #0f0; border: 1px solid #222; margin-bottom: 10px; }
+
+        /* Hiệu ứng nhấp nháy cho từng Item chức năng */
+        .item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px; background: rgba(255,255,255,0.02);
+            margin-bottom: 8px; border-radius: 12px;
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            animation: itemFlash 4s infinite;
+        }
+
+        @keyframes itemFlash {
+            0%, 100% { border-color: rgba(0, 242, 254, 0.2); }
+            50% { border-color: var(--sub); box-shadow: inset 0 0 10px rgba(255, 0, 222, 0.2); }
+        }
+
+        /* Switch nhấp nháy siêu đẹp */
+        .switch { width: 45px; height: 22px; position: relative; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background: #333; transition: .4s; border-radius: 20px;
+            border: 1px solid #555;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 2px;
+            background: #fff; transition: .4s; border-radius: 50%;
+            box-shadow: 0 0 10px #fff;
+        }
+        input:checked + .slider {
+            background: var(--main);
+            animation: sliderGlow 0.8s infinite alternate;
+        }
+        @keyframes sliderGlow {
+            from { box-shadow: 0 0 5px var(--main); }
+            to { box-shadow: 0 0 15px var(--sub); background: var(--sub); }
+        }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* Màn hình Login */
+        #login input { width: 90%; padding: 12px; margin: 10px 5%; background: #000; border: 2px solid var(--main); color: #fff; border-radius: 10px; text-align: center; }
+        .btn-act { width: 100%; padding: 12px; background: linear-gradient(45deg, #00c6ff, #0072ff); border: none; color: #fff; font-weight: bold; border-radius: 10px; cursor: pointer; box-shadow: 0 5px 15px rgba(0,114,255,0.4); }
+
+        #menu { display: none; flex-direction: column; overflow: hidden; }
+        .scroll-list { flex-grow: 1; overflow-y: auto; padding-right: 5px; }
+        #countdown { font-size: 20px; color: #ff3333; font-weight: bold; text-align: center; margin: 10px 0; text-shadow: 0 0 10px #f00; }
+
+        select { width: 100%; padding: 10px; background: #111; color: var(--main); border: 2px solid var(--main); border-radius: 10px; margin-bottom: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="panel">
+        <div class="header">
+            <div class="admin-name">VĂN PHONG IOS NEW⚡️</div>
+            <div style="font-size: 10px; color: #ff00de;">❤️ Thu Thảo Forever ❤️</div>
+        </div>
+
+        <div id="login">
+            <div class="sys-info">
+                [MODEL]: <span id="os">...</span><br>
+                [HARDWARE]: <span id="cpu">...</span><br>
+                [ADMIN]: <span style="color:yellow">Văn Phong (2008)</span>
+            </div>
+            <input type="text" id="key" placeholder="NHẬP MÃ KÍCH HOẠT">
+            <button class="btn-act" onclick="active()">BẮT ĐẦU NGAY</button>
+        </div>
+
+        <div id="menu">
+            <div id="countdown">00:00:00</div>
+            
+            <label style="color:#aaa; font-size:11px; margin-left:5px;">CHỌN GAME MUỐN ÁP DỤNG:</label>
+            <select id="game-target" onchange="say('Đã áp dụng cho ' + this.value)">
+                <option value="Free Fire">FREE FIRE GLOBAL</option>
+                <option value="Free Fire MAX">FREE FIRE MAX</option>
+                <option value="Liên Quân Mobile">LIÊN QUÂN MOBILE</option>
+                <option value="PUBG Mobile">PUBG MOBILE</option>
+                <option value="Tốc Chiến">TỐC CHIẾN</option>
+                <option value="Roblox">ROBLOX</option>
+                <option value="Tất cả Game">TẤT CẢ GAME TRÊN MÁY</option>
+            </select>
+
+            <div class="scroll-list" id="feature-list">
+                </div>
+        </div>
+    </div>
+
+    <audio id="bg-audio" src="https://files.catbox.moe/ws25gg.mp3" loop></audio>
+
+    <script>
+        const features = [
+            {g: "AIM & LOCK", l: ["AIMBOT 100%", "AIMLOCK", "AIM FOV 360", "AUTO HEADSHOT", "MAGIC BULLET", "TRUY ĐUỔI ĐẠN", "GHIM XOAY"]},
+            {g: "ESP & VISION", l: ["ESP LINE", "ESP BOX 3D", "ESP NAME", "ESP HPBAR", "ESP SKELETON", "HIỆN NGƯỜI CHƠI"]},
+            {g: "SYSTEM MOD", l: ["120 FPS", "GIẢM DELAY", "SENSITIVITY VIP", "ẨN MÀN HÌNH", "FIX LAG 99%", "TĂNG TỐC MẠNG"]},
+            {g: "SPECIAL FEATURES", l: ["HIỆU ỨNG BẮN", "ĐỔI SÚNG NHANH", "ANTENNA ĐẦU", "NO RECOIL", "CHẠY NHANH X2", "NHẨY CAO", "XUYÊN TƯỜNG", "HỒI MÁU 1S", "MOD TRANG PHỤC", "BẤT TỬ (TEST)"]}
+        ];
+
+        const list = document.getElementById('feature-list');
+        features.forEach(group => {
+            list.innerHTML += `<div style="color:var(--sub); font-size:11px; margin:15px 0 5px; font-weight:bold;">--- ${group.g} ---</div>`;
+            group.l.forEach(f => {
+                list.innerHTML += `
+                    <div class="item">
+                        <span style="color:#fff; text-shadow: 0 0 5px var(--main);">${f} ✔️</span>
+                        <label class="switch">
+                            <input type="checkbox" onchange="tog('${f}')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>`;
+            });
+        });
+
+        document.getElementById('os').innerText = navigator.platform;
+        document.getElementById('cpu').innerText = (navigator.hardwareConcurrency || 8) + " CORE CPU";
+
+        function say(t) {
+            const s = new SpeechSynthesisUtterance(t);
+            s.lang = 'vi-VN';
+            window.speechSynthesis.speak(s);
+        }
+
+        function active() {
+            const k = document.getElementById('key').value;
+            if (k.startsWith("vphongios_")) {
+                say("Kích hoạt thành công. Chào mừng Văn Phong I O S 2008.");
+                document.getElementById('login').style.display = 'none';
+                document.getElementById('menu').style.display = 'flex';
+                document.getElementById('bg-audio').play();
+                
+                let sec = 3600;
+                if(k.includes("year")) sec = 31536000;
+                else if(k.includes("day")) sec = (parseInt(k.match(/\d+/)) || 1) * 86400;
+                else if(k.includes("min")) sec = (parseInt(k.match(/\d+/)) || 1) * 60;
+                
+                let timer = sec;
+                const clock = document.getElementById('countdown');
+                const interval = setInterval(() => {
+                    let h = Math.floor(timer / 3600), m = Math.floor((timer % 3600) / 60), s = timer % 60;
+                    clock.innerText = `${h<10?'0':''}${h}:${m<10?'0':''}${m}:${s<10?'0':''}${s}`;
+                    
+                    if ([20, 10, 5, 1].includes(Math.floor(timer/60)) && s === 0) {
+                        say("Thông báo, Key sắp hết hạn, vui lòng mua tiếp key.");
+                    }
+
+                    if (--timer < 0) {
+                        clearInterval(interval);
+                        say("Hết thời gian sử dụng. Tạm biệt Văn Phong.");
+                        window.location.reload();
+                    }
+                }, 1000);
+            } else {
+                say("Mã khóa sai.");
+                alert("KEY SAI!");
+            }
+        }
+
+        function tog(n) {
+            say((event.target.checked ? "Bật " : "Tắt ") + n);
+        }
+    </script>
+</body>
+</html>
